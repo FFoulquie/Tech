@@ -1,0 +1,201 @@
+
+Ce script AutoIt est un outil d’inventaire système.
+Toutes les fonctions _sys_* interrogent WMI (Windows Management Instrumentation) pour récupérer des informations sur la machine locale, puis les enregistrent dans un fichier .ini.
+
+
+🧠 Principe général
+
+- Chaque fonction : 
+1. Se connecte à WMI (root\CIMV2)
+2. Exécute une requête SELECT * FROM Win32_...
+3. Parcourt les résultats
+4. Écrit les données dans un fichier INI (IniWrite)
+5. Comptabilise le nombre d’objets (NB section)
+➡️ Le fichier $ini_sys_dir devient une base d’inventaire structurée.
+
+
+📄 Détail des fonctions
+🎮 _sys_CG() — Carte graphique
+Interroge : Win32_VideoController
+Stocke :
+
+- VRAM (AdapterRAM)
+- Description GPU
+- Date du driver
+- Version du driver
+
+
+🚀 _sys_startup() — Programmes au démarrage
+Interroge : Win32_StartupCommand
+Stocke :
+
+- Nom
+- Commande exécutée
+- Emplacement (registry, dossier startup…)
+➡️ Utile pour détecter :
+
+- logiciels auto-launch
+- malware potentiel
+
+
+🖨 _sys_IMP() — Imprimantes
+Interroge : Win32_Printer
+Stocke :
+
+- Nom de l’imprimante
+
+
+🧠 _sys_RAM() — Mémoire physique
+Interroge : Win32_PhysicalMemory
+Stocke :
+
+- Capacité (en Mo)
+- Slot (DeviceLocator)
+- Modèle
+- Numéro de série
+- Fréquence
+
+
+🔐 _sys_logon() — Sessions ouvertes
+Interroge : Win32_LogonSession
+Stocke :
+
+- Heure de début des sessions
+
+
+🖥 _sys_screensaver() — Configuration économiseur d'écran
+Interroge : Win32_Desktop
+Stocke :
+
+- Activé ou non
+- Exécutable
+- Verrouillage sécurisé
+- Timeout
+
+
+🪟 _sys_OS() — Système d’exploitation
+Interroge : Win32_OperatingSystem
+Stocke :
+
+- Build
+- Version (ReleaseId ou DisplayVersion)
+- Nom Windows
+- Date d’installation
+- Langue
+- Architecture (x64 / x86)
+- Clé série
+- Répertoires système
+⚠️ Spécifique :
+If(@OSVersion = "WIN_10" OR "WIN_11")
+
+→ Va lire la version dans la base de registre (important pour Windows 10/11 récents)
+
+
+🔧 _sys_BIOS() — BIOS
+Interroge : Win32_BIOS
+Stocke :
+
+- Nom
+- Version BIOS
+- Date
+- Numéro de série
+
+
+🖥 _sys_CS() — Machine globale
+Interroge : Win32_ComputerSystem
+Stocke :
+
+- Nom PC
+- Domaine / Workgroup
+- Fabricant / modèle
+- Nombre CPU
+- Utilisateur connecté
+- Appartenance domaine AD
+
+
+⚙️ _sys_CPU() — Processeur
+Interroge : Win32_Processor
+Stocke :
+
+- Nom CPU
+- Nombre de cœurs
+- Cœurs actifs
+- Threads logiques
+
+
+🧩 _sys_CM() — Carte mère
+Interroge : Win32_BaseBoard
+Stocke :
+
+- Fabricant
+- Modèle
+- Produit
+- Numéro de série
+
+
+💽 _sys_DD() — Disques durs
+Interroge : Win32_DiskDrive
+Stocke :
+
+- Nom disque
+- Firmware
+- Type interface (SATA, NVMe…)
+- Numéro de série
+- Taille (en Go)
+
+
+📅 WMIDateStringToDate()
+Convertit les dates WMI (format brut) en format lisible :
+
+AAAAMMJJHHMMSS → JJ/MM/AAAA HH:MM:SS
+
+
+
+
+📦 Structure du fichier INI généré
+Exemple :
+
+[CPU1]
+Name=Intel Core i7
+NumberOfCores=8
+
+[RAM1]
+Capacity=8192
+
+[NB]
+CPU=1
+RAM=2
+DD=1
+
+
+➡️ [NB] contient les compteurs pour chaque catégorie.
+
+
+🔎 Conclusion
+✅ Ce script :
+
+- Réalise un inventaire complet matériel + système
+- Utilise uniquement WMI (pas d’outil externe)
+- Stocke tout dans un INI structuré exploitable
+
+
+💡 En tant qu’admin système (ton cas 😉)
+Ce script est typiquement utilisé pour :
+
+- inventaire parc IT
+- audit poste
+- collecte info pour CMDB
+- diagnostic à distance
+
+
+⚠️ Points d’amélioration
+
+- Gestion d’erreurs WMI absente
+- Pas de nettoyage du fichier INI
+- Pas de gestion multi-user / remote
+- Code très répétitif → factorisable
+
+
+Si tu veux, je peux : ✅ te faire une version optimisée/modulaire
+✅ adapter pour inventaire réseau / AD
+✅ ou convertir ça en PowerShell moderne (beaucoup plus efficace aujourd’hui)
